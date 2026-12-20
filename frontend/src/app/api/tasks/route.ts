@@ -1,4 +1,5 @@
 import { createTask, listTasks } from "@/lib/task-workflow";
+import { isDemoSeedEnabled, seedDemoData } from "@/lib/demo-seed";
 import { buildNoStoreJson } from "@/lib/api-response";
 import { checkRateLimit } from "@/lib/rate-limit";
 import type { TaskDifficulty, TaskSortOrder } from "@/types/task-workflow";
@@ -16,6 +17,9 @@ function parseOptionalNumber(value: string | null): number | undefined {
 }
 
 export async function GET(request: Request) {
+  if (isDemoSeedEnabled() && listTasks({}).total === 0) {
+    seedDemoData();
+  }
   const { response: rateLimitResponse, headers: rateLimitHeaders } =
     checkRateLimit(request);
   if (rateLimitResponse) {
@@ -35,7 +39,7 @@ export async function GET(request: Request) {
       ? (difficultyParam as TaskDifficulty)
       : undefined,
     technology: searchParams.get("technology") ?? undefined,
-    organization: searchParams.get("organization") ?? undefined,
+    organizationId: searchParams.get("organizationId") ?? undefined,
     sort: VALID_SORTS.includes(sortParam as TaskSortOrder)
       ? (sortParam as TaskSortOrder)
       : undefined,
@@ -109,7 +113,7 @@ export async function POST(request: Request) {
     technologies: Array.isArray(payload.technologies)
       ? payload.technologies.map((tech) => String(tech))
       : undefined,
-    organization: payload.organization ? String(payload.organization) : undefined,
+    organizationId: payload.organizationId ? String(payload.organizationId) : undefined,
   });
 
   if (!result.ok) {
