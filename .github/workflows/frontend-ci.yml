@@ -144,19 +144,6 @@ jobs:
           fi
 
       # -----------------------------------
-      # Coverage generation (refs #39)
-      # -----------------------------------
-      - name: Run tests with coverage
-        run: |
-          if [ "${{ steps.pm.outputs.manager }}" = "pnpm" ]; then
-            pnpm test:coverage
-          elif [ "${{ steps.pm.outputs.manager }}" = "yarn" ]; then
-            yarn test --coverage
-          else
-            npm run test:coverage
-          fi
-
-      # -----------------------------------
       # Upload coverage report as a CI artifact (refs #39)
       # -----------------------------------
       - name: Upload coverage report
